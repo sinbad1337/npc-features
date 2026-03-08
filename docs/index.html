@@ -235,6 +235,42 @@ body {
   transition: opacity 0.3s; pointer-events: none;
 }
 .toast.show { opacity: 1; }
+
+/* ─── Open/Share Button ─── */
+.open-btn {
+  background: var(--blue); color: #fff; border: none; border-radius: 6px;
+  padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; display: flex; align-items: center; gap: 4px;
+}
+.open-btn:active { opacity: 0.8; }
+
+/* ─── Open Page Menu ─── */
+.open-menu {
+  position: fixed; top: 50px; right: 8px; z-index: 200;
+  background: var(--surface); border: 1px solid var(--overlay); border-radius: 10px;
+  padding: 8px 0; min-width: 220px; display: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.open-menu.show { display: block; }
+.open-menu-item {
+  padding: 10px 16px; font-size: 13px; color: var(--text); cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+}
+.open-menu-item:active { background: var(--overlay); }
+.open-menu-item .item-icon { font-size: 16px; width: 20px; text-align: center; }
+.open-menu-item .item-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.open-menu-backdrop {
+  position: fixed; inset: 0; z-index: 199; display: none;
+}
+.open-menu-backdrop.show { display: block; }
+
+/* ─── Clickable Source Files ─── */
+.source-file-link {
+  color: var(--blue); cursor: pointer; padding: 4px 0;
+  text-decoration: underline; text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+.source-file-link:active { opacity: 0.7; }
 </style>
 </head>
 <body>
@@ -242,6 +278,23 @@ body {
 <div class="topbar">
   <h1>NPC Feature Library</h1>
   <span class="stats" id="topStats"></span>
+  <button class="open-btn" onclick="toggleOpenMenu(event)">Open &#9662;</button>
+</div>
+
+<div class="open-menu-backdrop" id="openMenuBackdrop" onclick="closeOpenMenu()"></div>
+<div class="open-menu" id="openMenu">
+  <div class="open-menu-item" onclick="openInNewTab()">
+    <span class="item-icon">&#8599;</span>
+    <div><div>Open in New Tab</div><div class="item-desc">Open this page in a new browser tab</div></div>
+  </div>
+  <div class="open-menu-item" onclick="copyPageUrl()">
+    <span class="item-icon">&#128203;</span>
+    <div><div>Copy Page URL</div><div class="item-desc">Copy link to clipboard for sharing</div></div>
+  </div>
+  <div class="open-menu-item" onclick="openGitHubRepo()">
+    <span class="item-icon">&#9741;</span>
+    <div><div>View on GitHub</div><div class="item-desc">Open the source repository</div></div>
+  </div>
 </div>
 
 <div class="tabs">
@@ -680,7 +733,7 @@ function showFeature(name, status, diff, desc, code, files) {
     </div>
     <div class="modal-section">
       <h3>Source Files</h3>
-      <div class="modal-files">${files.split(', ').map(f => '<div>'+f+'</div>').join('')}</div>
+      <div class="modal-files">${files.split(', ').map(f => '<div class="source-file-link" onclick="openSourceFile(\''+esc(f)+'\')">'+f+'</div>').join('')}</div>
     </div>
     <div style="margin-top:16px">
       <button class="notes-btn primary" onclick="addToNotes('${esc(name)}','${esc(status)}','${esc(diff)}','${esc(desc)}')">Add to Notes</button>
@@ -894,6 +947,57 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// OPEN / SHARE
+// ═══════════════════════════════════════════════════════════
+function toggleOpenMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('openMenu');
+  const backdrop = document.getElementById('openMenuBackdrop');
+  const isOpen = menu.classList.contains('show');
+  menu.classList.toggle('show', !isOpen);
+  backdrop.classList.toggle('show', !isOpen);
+}
+
+function closeOpenMenu() {
+  document.getElementById('openMenu').classList.remove('show');
+  document.getElementById('openMenuBackdrop').classList.remove('show');
+}
+
+function openInNewTab() {
+  closeOpenMenu();
+  window.open(window.location.href, '_blank');
+}
+
+function copyPageUrl() {
+  closeOpenMenu();
+  const url = window.location.href;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => toast('URL copied to clipboard!'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('URL copied to clipboard!');
+  }
+}
+
+function openGitHubRepo() {
+  closeOpenMenu();
+  const repo = document.getElementById('ghRepo').value.trim() || 'sinbad1337/npc-features';
+  window.open('https://github.com/' + repo, '_blank');
+}
+
+function openSourceFile(fileName) {
+  const repo = document.getElementById('ghRepo').value.trim() || 'sinbad1337/npc-features';
+  const branch = document.getElementById('ghBranch').value.trim() || 'main';
+  const searchQuery = encodeURIComponent(fileName.replace(/\(.*\)/, '').trim());
+  window.open('https://github.com/' + repo + '/search?q=' + searchQuery + '&ref=' + branch, '_blank');
 }
 
 // ═══════════════════════════════════════════════════════════
