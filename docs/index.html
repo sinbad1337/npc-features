@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>NPC Feature Library</title>
+<style>
+:root {
+  --bg: #1e1e2e;
+  --surface: #2d2d3f;
+  --surface2: #313244;
+  --overlay: #45475a;
+  --text: #cdd6f4;
+  --subtext: #a6adc8;
+  --muted: #6c7086;
+  --green: #27ae60;
+  --orange: #e67e22;
+  --blue: #3498db;
+  --red: #e74c3c;
+  --yellow: #f1c40f;
+  --purple: #9b59b6;
+  --teal: #1abc9c;
+  --pink: #e91e63;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── Top Bar ─── */
+.topbar {
+  position: sticky; top:0; z-index:100;
+  background: #181825; padding: 12px 16px;
+  border-bottom: 1px solid var(--overlay);
+  display: flex; align-items: center; gap: 10px;
+}
+.topbar h1 { font-size: 16px; flex:1; white-space: nowrap; }
+.topbar .stats { font-size: 11px; color: var(--subtext); white-space: nowrap; }
+
+/* ─── Tab Bar ─── */
+.tabs {
+  display: flex; background: #181825;
+  border-bottom: 2px solid var(--overlay);
+  position: sticky; top: 49px; z-index: 99;
+}
+.tab {
+  flex:1; text-align:center; padding: 10px 4px; font-size: 13px;
+  color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.2s; user-select: none;
+}
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab:active { background: var(--surface); }
+
+/* ─── Search ─── */
+.search-bar {
+  padding: 8px 12px; background: var(--bg);
+  position: sticky; top: 93px; z-index: 98;
+}
+.search-bar input {
+  width:100%; padding: 8px 12px; border-radius: 8px;
+  border: 1px solid var(--overlay); background: var(--surface);
+  color: var(--text); font-size: 14px; outline: none;
+}
+.search-bar input:focus { border-color: var(--blue); }
+.filters {
+  display: flex; gap: 6px; margin-top: 6px;
+}
+.filter-btn {
+  padding: 4px 12px; border-radius: 12px; font-size: 11px;
+  border: 1px solid var(--overlay); background: var(--surface);
+  color: var(--subtext); cursor: pointer; transition: all 0.2s;
+}
+.filter-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* ─── Content Area ─── */
+.content { padding: 8px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── Category Card ─── */
+.category-card {
+  background: var(--surface); border-radius: 12px;
+  margin: 8px 4px; overflow: hidden;
+  border-left: 4px solid var(--blue);
+}
+.category-header {
+  padding: 14px 16px; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  user-select: none;
+}
+.category-header:active { background: var(--surface2); }
+.cat-icon { font-size: 20px; }
+.cat-info { flex:1; }
+.cat-name { font-size: 15px; font-weight: 700; }
+.cat-count { font-size: 11px; color: var(--subtext); margin-top: 2px; }
+.cat-arrow { color: var(--muted); transition: transform 0.2s; font-size: 12px; }
+.category-card.open .cat-arrow { transform: rotate(90deg); }
+
+/* ─── Progress Bar ─── */
+.progress-bar {
+  height: 4px; background: var(--overlay); margin: 0 16px 8px;
+  border-radius: 2px; overflow: hidden;
+}
+.progress-fill { height:100%; border-radius: 2px; transition: width 0.3s; }
+
+/* ─── Subcategory ─── */
+.subcategory { display: none; padding: 0 12px 12px; }
+.category-card.open .subcategory { display: block; }
+.sub-header {
+  padding: 8px 0; font-size: 13px; font-weight: 600;
+  color: var(--subtext); border-bottom: 1px solid var(--overlay);
+  margin-bottom: 6px;
+}
+.sub-files { font-size: 10px; color: var(--muted); font-family: monospace; margin-bottom: 6px; }
+
+/* ─── Feature Row ─── */
+.feature-row {
+  padding: 10px 8px; border-radius: 8px; margin: 4px 0;
+  cursor: pointer; transition: background 0.15s;
+}
+.feature-row:active { background: var(--surface2); }
+.feat-top { display: flex; align-items: center; gap: 8px; }
+.feat-marker { font-size: 14px; flex-shrink: 0; }
+.feat-name { font-size: 13px; font-weight: 600; flex:1; }
+.feat-tags { display: flex; gap: 4px; flex-shrink: 0; }
+.tag {
+  font-size: 9px; font-weight: 700; padding: 2px 6px;
+  border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.tag-done { background: var(--green); color: #fff; }
+.tag-available { background: var(--orange); color: #fff; }
+.tag-config { background: var(--blue); color: #fff; }
+.tag-easy { background: #2ecc71; color: #fff; }
+.tag-medium { background: #f39c12; color: #fff; }
+.tag-hard { background: var(--red); color: #fff; }
+.feat-desc { font-size: 11px; color: var(--subtext); margin-top: 4px; padding-left: 22px; }
+
+/* ─── Feature Detail Modal ─── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 200; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg); width: 100%; max-width: 600px;
+  max-height: 85vh; border-radius: 16px 16px 0 0;
+  overflow-y: auto; animation: slideUp 0.25s ease-out;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle {
+  text-align: center; padding: 8px; position: sticky; top:0;
+  background: var(--bg); z-index: 1;
+}
+.modal-handle::after {
+  content: ''; display: inline-block; width: 40px; height: 4px;
+  background: var(--overlay); border-radius: 2px;
+}
+.modal-content { padding: 0 20px 30px; }
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.modal-tags { display: flex; gap: 6px; margin-bottom: 16px; }
+.modal-tags .tag { font-size: 11px; padding: 3px 10px; }
+.modal-section { margin-bottom: 16px; }
+.modal-section h3 { font-size: 12px; color: var(--subtext); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.modal-section p { font-size: 14px; line-height: 1.6; }
+.code-block {
+  background: var(--surface2); border-radius: 8px; padding: 12px;
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  font-size: 12px; line-height: 1.5; color: #a6e3a1;
+  overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+}
+.modal-files { font-size: 12px; color: #89b4fa; font-family: monospace; }
+.modal-files div { padding: 2px 0; }
+
+/* ─── Notes Tab ─── */
+.notes-page { padding: 12px; }
+.notes-toolbar {
+  display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.notes-btn {
+  padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--overlay); background: var(--surface);
+  color: var(--text); cursor: pointer; transition: all 0.2s;
+}
+.notes-btn:active { background: var(--surface2); }
+.notes-btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.notes-btn.success { background: var(--green); border-color: var(--green); color: #fff; }
+.notes-btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.notes-textarea {
+  width: 100%; min-height: 50vh; padding: 14px; border-radius: 12px;
+  border: 1px solid var(--overlay); background: var(--surface);
+  color: var(--text); font-family: 'SF Mono', Consolas, monospace;
+  font-size: 13px; line-height: 1.6; resize: vertical; outline: none;
+}
+.notes-textarea:focus { border-color: var(--blue); }
+.notes-status {
+  font-size: 11px; color: var(--subtext); margin-top: 8px; text-align: center;
+}
+.gh-config {
+  background: var(--surface); border-radius: 12px; padding: 14px;
+  margin-bottom: 12px;
+}
+.gh-config label { font-size: 12px; color: var(--subtext); display: block; margin-bottom: 4px; }
+.gh-config input {
+  width: 100%; padding: 8px 10px; border-radius: 6px;
+  border: 1px solid var(--overlay); background: var(--surface2);
+  color: var(--text); font-size: 13px; margin-bottom: 8px; outline: none;
+}
+.gh-config input:focus { border-color: var(--blue); }
+
+/* ─── Stats Page ─── */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.stat-card {
+  background: var(--surface); border-radius: 12px; padding: 16px;
+  text-align: center;
+}
+.stat-num { font-size: 28px; font-weight: 800; }
+.stat-label { font-size: 11px; color: var(--subtext); margin-top: 4px; }
+.cat-stat-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; background: var(--surface); border-radius: 8px;
+  margin: 4px 0;
+}
+.cat-stat-bar { flex:1; height: 6px; background: var(--overlay); border-radius: 3px; overflow: hidden; }
+.cat-stat-fill { height: 100%; border-radius: 3px; }
+.cat-stat-text { font-size: 12px; color: var(--subtext); min-width: 36px; text-align: right; }
+
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--green); color: #fff; padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; z-index: 300; opacity: 0;
+  transition: opacity 0.3s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>NPC Feature Library</h1>
+  <span class="stats" id="topStats"></span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="features" onclick="switchTab('features')">Features</div>
+  <div class="tab" data-tab="notes" onclick="switchTab('notes')">Notes</div>
+  <div class="tab" data-tab="stats" onclick="switchTab('stats')">Stats</div>
+</div>
+
+<!-- FEATURES PAGE -->
+<div class="page active" id="page-features">
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search features, code, descriptions..." oninput="onSearch()">
+    <div class="filters">
+      <div class="filter-btn active" data-filter="All" onclick="setFilter('All')">All</div>
+      <div class="filter-btn" data-filter="Available" onclick="setFilter('Available')">Available</div>
+      <div class="filter-btn" data-filter="Done" onclick="setFilter('Done')">Done</div>
+      <div class="filter-btn" data-filter="Easy" onclick="setFilter('Easy')">Easy</div>
+    </div>
+  </div>
+  <div class="content" id="featureList"></div>
+</div>
+
+<!-- NOTES PAGE -->
+<div class="page" id="page-notes">
+  <div class="notes-page">
+    <div class="gh-config" id="ghConfig">
+      <label>GitHub Token (stored locally only)</label>
+      <input type="password" id="ghToken" placeholder="ghp_..." oninput="saveGHConfig()">
+      <label>Repo (owner/repo)</label>
+      <input type="text" id="ghRepo" value="sinbad1337/npc-features" oninput="saveGHConfig()">
+      <label>Branch</label>
+      <input type="text" id="ghBranch" value="main" oninput="saveGHConfig()">
+      <label>File path</label>
+      <input type="text" id="ghPath" value="notes.md" oninput="saveGHConfig()">
+    </div>
+    <div class="notes-toolbar">
+      <button class="notes-btn primary" onclick="pullNotes()">Pull from GH</button>
+      <button class="notes-btn success" onclick="pushNotes()">Push to GH</button>
+      <button class="notes-btn" onclick="insertTimestamp()">+ Timestamp</button>
+      <button class="notes-btn danger" onclick="clearNotes()">Clear</button>
+    </div>
+    <textarea class="notes-textarea" id="notesArea" placeholder="# My NPC Feature Notes&#10;&#10;Write implementation notes, ideas, priorities here...&#10;&#10;This syncs to notes.md on your GitHub repo." oninput="autoSaveNotes()"></textarea>
+    <div class="notes-status" id="notesStatus">Notes auto-saved locally</div>
+  </div>
+</div>
+
+<!-- STATS PAGE -->
+<div class="page" id="page-stats">
+  <div class="content" id="statsContent"></div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const DATA=[
+{name:"AI & Behavior",icon:"\u2699",color:"#4A90D9",subs:[
+{name:"Behavior State Machine",files:["ZBehavior.h/cpp","ZBehavior_Idle/Patrol/Attack/Script.h/cpp"],features:[
+{n:"Retreat behavior",s:"Available",d:"Medium",desc:"NPCs flee when HP drops below threshold",code:"ZBehavior.h \u2014 ZBEHAVIOR_STATE_RETREAT exists but unused. Implement OnRun() for retreat state with HP threshold check and flee direction calculation."},
+{n:"Scripted sequences",s:"Available",d:"Hard",desc:"NPCs follow scripted behavior chains (cutscenes, boss intros)",code:"ZBehavior_Script.h \u2014 shell class exists. Needs script parser + action queue implementation."},
+{n:"Idle wander",s:"Available",d:"Easy",desc:"NPCs roam randomly when no target detected",code:"ZBehavior_Idle.h \u2014 currently static. Add random movement within radius using nav mesh."},
+{n:"Pack behavior",s:"Available",d:"Hard",desc:"NPCs of same family coordinate attacks together",code:"MMatchQuestMonsterGroup.h \u2014 MNPCGroup class and MNPCGroupMgr exist. Wire group awareness into ZBrain::FindTarget()."},
+{n:"Aggro transfer",s:"Available",d:"Medium",desc:"NPCs switch targets based on threat level (damage dealt)",code:"ZBrain::FindTarget() \u2014 currently picks nearest player. Add threat table tracking damage per player."},
+{n:"Alert state",s:"Available",d:"Medium",desc:"NPCs warn nearby allies when attacked, pulling them into combat",code:"ZBEHAVIOR_INPUT_ATTACKED input exists but doesn't propagate. Broadcast to nearby same-family NPCs."},
+{n:"Guard behavior",s:"Available",d:"Easy",desc:"NPC stays at post, attacks only if player approaches within range",code:"Combine patrol waypoint (stay at A) + attack range check from ZBrain::CheckAttackable()."},
+{n:"Boss phases",s:"Available",d:"Hard",desc:"Different attack patterns at HP thresholds (50%, 25%)",code:"ZBrain_GoblinKing exists as template for custom boss AI. Add HP checks in Think() to swap behavior states."},
+{n:"Cowardice",s:"Available",d:"Medium",desc:"Low-grade NPCs flee from bosses or powerful players",code:"Use nGrade + HP threshold check in ZBrain::Think(). Set RETREAT state for low-grade NPCs."},
+{n:"Formation movement",s:"Available",d:"Hard",desc:"NPCs walk in formation (line, V, circle, wedge)",code:"Extend ZBehavior_Patrol with formation offsets from group position and leader direction."}
+]},
+{name:"Brain / Intelligence",files:["ZBrain.h/cpp"],features:[
+{n:"Pathfinding tuning",s:"Done",d:"Config",desc:"Smarter NPCs find better paths faster (5 intelligence levels)",code:"MakePathFindingUpdateTime(nIntelligence) \u2014 5 levels: 0.4s (smart) to 3.0s (dumb). Set 'int' attribute in npc.xml."},
+{n:"Attack timing",s:"Done",d:"Config",desc:"Agile NPCs attack more frequently (5 agility levels)",code:"MakeAttackUpdateTime(nAgility) \u2014 5 levels: 0.2s (fast) to 3.0s (slow). Set 'agility' in npc.xml."},
+{n:"Speed variance",s:"Done",d:"Config",desc:"NPCs move at randomized speeds for natural feel",code:"MakeSpeed(fSpeed) uses m_fSpeed_ShakingRatio (default 0.2 = 20% variance)."},
+{n:"Target prioritization",s:"Available",d:"Medium",desc:"NPCs target lowest-HP player, or healer, or nearest",code:"ZBrain::FindTarget() \u2014 add priority modes: NEAREST, LOWEST_HP, HIGHEST_THREAT."},
+{n:"Flank attacks",s:"Available",d:"Medium",desc:"NPCs approach from sides or behind the player",code:"ZBrain::BuildPath() \u2014 offset target position by 90/180 degrees from player facing."},
+{n:"Kiting behavior",s:"Available",d:"Medium",desc:"Ranged NPCs keep distance from players, retreat if approached",code:"Check NPC_ATTACK_RANGE flag + maintain minimum distance in ProcessAttack()."},
+{n:"Custom boss brains",s:"Available",d:"Medium",desc:"Per-NPC-type AI overrides with unique behavior",code:"ZBrain::CreateBrain() factory already supports custom types (see ZBrain_GoblinKing). Add more switch cases."},
+{n:"Sight cone detection",s:"Done",d:"Config",desc:"NPCs only detect targets within view angle and distance",code:"fViewAngle, fViewDistance, fViewDistance360 all configurable in npc.xml."}
+]},
+{name:"Task System",files:["ZTask.h","ZTaskManager.h/cpp","ZTask_*.h"],features:[
+{n:"Task chaining",s:"Done",d:"Easy",desc:"Queue multiple actions (move \u2192 attack \u2192 retreat)",code:"ZTaskManager::Run() already supports a task queue. Push tasks in sequence."},
+{n:"Delay tasks",s:"Done",d:"Easy",desc:"Pause between actions for dramatic timing",code:"ZTask_Delay exists and works. Push between action tasks."},
+{n:"Conditional tasks",s:"Available",d:"Medium",desc:"Execute tasks based on HP/target state conditions",code:"Add condition function pointer to ZTask::OnRun(). Check before executing."},
+{n:"Interrupt system",s:"Available",d:"Easy",desc:"Cancel current task when NPC takes damage or event occurs",code:"ZTask::OnCancel() virtual exists. Call from OnDamaged() handler."},
+{n:"Priority tasks",s:"Available",d:"Medium",desc:"High-priority tasks preempt current running task",code:"Add priority field to ZTask base class. Sort by priority in ZTaskManager."}
+]}
+]},
+{name:"Combat & Damage",icon:"\u2694",color:"#D94A4A",subs:[
+{name:"Attack Types",files:["ZActor::Attack_Melee()","ZActor::Attack_Range()","ZActor::Skill()"],features:[
+{n:"Melee attacks",s:"Done",d:"Done",desc:"NPCs swing weapons at close range",code:"ZActor::Attack_Melee() \u2014 fully implemented with animation + damage."},
+{n:"Ranged attacks",s:"Done",d:"Done",desc:"NPCs fire projectiles at distance",code:"ZActor::Attack_Range(dir) \u2014 fully implemented with direction vector."},
+{n:"Magic/skill casting",s:"Done",d:"Done",desc:"NPCs use equipped skills (up to 4 per NPC)",code:"ZActor::Skill(nSkill) + ZModule_Skills \u2014 pre/execute/post cast phases."},
+{n:"Multi-hit combos",s:"Available",d:"Medium",desc:"Chain multiple melee swings in sequence",code:"Track combo count in ZTask_AttackMelee. Use SPECIAL1-4 anim slots for combo animations."},
+{n:"AOE attacks",s:"Available",d:"Hard",desc:"Boss ground slam or area magic affecting multiple players",code:"Extend skill system with area radius parameter. Check all players within radius on execute."},
+{n:"Charge attacks",s:"Available",d:"Medium",desc:"NPC runs at target then strikes on arrival",code:"Combine ZTID_MOVE_TO_POS + delayed ZTID_ATTACK_MELEE in task chain."},
+{n:"Dual-type attacks",s:"Available",d:"Medium",desc:"NPC switches melee/ranged based on distance to target",code:"nNPCAttackTypes supports OR flags (0x1|0x2). Add distance check in ProcessAttack()."}
+]},
+{name:"Damage System",files:["ZActor::OnDamaged() in ZActor.cpp"],features:[
+{n:"Knockback immunity",s:"Done",d:"Config",desc:"Boss NPCs ignore knockback effects",code:"bNeverBlasted flag in MQuestNPCInfo. Set in npc.xml."},
+{n:"Push immunity",s:"Done",d:"Config",desc:"NPCs can't be pushed by player attacks",code:"bNeverPushed flag in npc.xml."},
+{n:"Melee damage immunity",s:"Done",d:"Config",desc:"Specific NPCs resist all melee damage",code:"bMeleeWeaponNeverDamaged flag in npc.xml."},
+{n:"Range damage immunity",s:"Done",d:"Config",desc:"Specific NPCs resist all ranged damage",code:"bRangeWeaponNeverDamaged flag in npc.xml."},
+{n:"Damage stacking",s:"Done",d:"Done",desc:"5+ consecutive hits trigger knockback",code:"Damage counter in OnDamaged() \u2014 max 5 before forced knockback."},
+{n:"Elemental resistance",s:"Available",d:"Medium",desc:"NPCs resist specific damage types (fire, ice, lightning, poison)",code:"Add per-element resistance floats to MQuestNPCInfo. Multiply damage by (1-resistance)."},
+{n:"HP regeneration",s:"Available",d:"Easy",desc:"NPCs slowly heal over time",code:"Add regen timer + rate to ZActor::OnUpdate(). Increment HP by rate*fDelta."},
+{n:"Damage reflection",s:"Available",d:"Medium",desc:"Boss reflects % of received damage back to attacker",code:"Add reflection % to MQuestNPCInfo. In OnDamaged(), deal fDamage*reflectRatio to pAttacker."},
+{n:"Critical hits",s:"Available",d:"Easy",desc:"Random bonus damage multiplier on attacks",code:"Add crit chance/multiplier to fAttackHitRate calculation in attack tasks."}
+]},
+{name:"Death & Dying",files:["ZActor.cpp","MQuestNPCInfo::fDyingTime"],features:[
+{n:"Death animation",s:"Done",d:"Done",desc:"Play death animation before NPC removal",code:"ZA_ANIM_DIE + fDyingTime (5-8 seconds typical)."},
+{n:"Corpse persistence",s:"Available",d:"Easy",desc:"Bodies stay on ground longer or permanently",code:"Extend fDyingTime to large value or -1 for infinite."},
+{n:"Death explosion",s:"Available",d:"Medium",desc:"Boss explodes on death, damaging nearby players",code:"Add effect spawn + area damage check in death handler."},
+{n:"Resurrection",s:"Available",d:"Medium",desc:"Dead NPCs come back to life after delay",code:"Re-spawn same NPC type at death position after timer. Use EFFECT_REBIRTH visual."},
+{n:"Fade-out on death",s:"Done",d:"Done",desc:"NPC opacity decreases during dying time",code:"ZActor::OnDraw() \u2014 fade already implemented with alpha reduction."}
+]}
+]},
+{name:"Movement & Physics",icon:"\u27A1",color:"#4AD98F",subs:[
+{name:"Basic Movement",files:["ZActor::RunTo()","Stop()","RotateTo()","UpdatePosition()"],features:[
+{n:"Walk/Run speed",s:"Done",d:"Config",desc:"Per-NPC movement speed",code:"MQuestNPCInfo::fSpeed. Set in npc.xml."},
+{n:"Rotation speed",s:"Done",d:"Config",desc:"Per-NPC turn rate",code:"MQuestNPCInfo::fRotateSpeed in npc.xml."},
+{n:"Gravity",s:"Done",d:"Done",desc:"NPCs fall when airborne",code:"UpdateHeight() applies gravity in ZActor update loop."},
+{n:"Jump ability",s:"Available",d:"Medium",desc:"NPCs can jump over obstacles or gaps",code:"Add jump state + upward velocity in UpdateHeight(). Trigger from brain when path blocked."},
+{n:"Flying/hovering",s:"Available",d:"Medium",desc:"Ghost/Lich NPCs float above ground",code:"Override UpdateHeight() to maintain fixed altitude. Apply to NPC types 103 (Ghost), 39 (Lich)."},
+{n:"Teleportation",s:"Available",d:"Easy",desc:"Boss teleports to random position instantly",code:"Set position directly. Spawn EFFECT_MAGIC at both locations."},
+{n:"Dash/charge",s:"Available",d:"Easy",desc:"Quick burst movement toward target",code:"Temporarily multiply fSpeed by 3-5x in RunTo(). Revert after reaching target."}
+]},
+{name:"Knockback & Blast",files:["ZActor::OnBlast()","OnBlastDagger()"],features:[
+{n:"Standard knockback",s:"Done",d:"Done",desc:"Player attacks send NPC flying backward",code:"OnBlast(dir) \u2014 fully implemented."},
+{n:"Dagger knockback",s:"Done",d:"Done",desc:"Dagger-specific knockback variant",code:"OnBlastDagger(dir, pos) \u2014 variant with position-based knockback."},
+{n:"Knockback resistance",s:"Available",d:"Easy",desc:"Heavier NPCs resist knockback proportionally",code:"Use fWeight to scale knockback distance."},
+{n:"Wall impact damage",s:"Available",d:"Medium",desc:"NPCs take extra damage when knocked into walls",code:"Detect wall collision during AF_BLAST state."}
+]},
+{name:"NPC Walker Patrol",files:["ZNPCWalkerDummy::OnUpdate()"],features:[
+{n:"A-B patrol",s:"Done",d:"Done",desc:"Walk between two waypoints with pause",code:"EnablePatrol(a, b, speed) \u2014 30-unit arrival radius, 1.5s pause."},
+{n:"Chase target",s:"Done",d:"Done",desc:"Walk toward a moving target position",code:"EnableChase(speed) + SetChaseTarget(pos)."},
+{n:"Multi-waypoint patrol",s:"Available",d:"Medium",desc:"Walk a circuit of N waypoints",code:"Extend m_vWaypointA/B to std::vector<rvector>."},
+{n:"Follow player",s:"Available",d:"Easy",desc:"NPC follows the player as a pet/companion",code:"Set chase target to player position each frame."},
+{n:"Flee from player",s:"Available",d:"Easy",desc:"NPC runs away from player",code:"Set chase target opposite from player direction."},
+{n:"Circle patrol",s:"Available",d:"Easy",desc:"Walk in a circle around a center point",code:"Generate N circular waypoints: center + radius*cos/sin(angle)."}
+]}
+]},
+{name:"Animation & Visual",icon:"\u2728",color:"#D9A84A",subs:[
+{name:"Animation States",files:["ZActorAnimation.h/cpp"],features:[
+{n:"22 animation states",s:"Done",d:"Done",desc:"Idle, walk, run, attacks, damage reactions, blast, death",code:"ZA_ANIM_STATE enum covers all states."},
+{n:"Special attacks (4 slots)",s:"Available",d:"Medium",desc:"4 reserved special animation slots currently unused",code:"ZA_ANIM_SPECIAL1 through SPECIAL4 \u2014 enum values exist, no implementation."},
+{n:"Animation speed control",s:"Available",d:"Easy",desc:"Play animations faster/slower (enraged=fast, frozen=slow)",code:"SetAnimation() accepts speed parameter."},
+{n:"26 emote slots",s:"Done",d:"Done",desc:"NPC Walker emote system with full key mapping",code:"s_Emotes[26] in ZRuleNPCWalker.cpp."}
+]},
+{name:"Visual Effects",files:["ZRuleNPCWalker.cpp","ZEffectManager"],features:[
+{n:"12 effect types",s:"Done",d:"Done",desc:"Slash, magic, blizzard, meteor, enchants, heal, levelup, star, rebirth",code:"EFFECT_SLASH through EFFECT_REBIRTH \u2014 all implemented with family theming."},
+{n:"Family-themed effects",s:"Done",d:"Done",desc:"NPC family determines spell variant",code:"ThemeEffect() maps: Goblin=cold, Kobold=fire, Palmpoa=poison, Skeleton=lightning."},
+{n:"Aura glow",s:"Available",d:"Medium",desc:"Persistent glow around boss NPCs",code:"Add continuous effect spawn in ZActor::OnUpdate() for grade >= BOSS."},
+{n:"Footstep effects",s:"Available",d:"Easy",desc:"Dust/sparks when NPCs walk or run",code:"Spawn particle at feet during ZA_ANIM_WALK/RUN state."},
+{n:"Death particles",s:"Available",d:"Easy",desc:"Explosion effect when NPC dies",code:"Add effect spawn in death handler."}
+]},
+{name:"Mesh & Scale",files:["ZActor::InitMesh()","MQuestNPCInfo::vScale"],features:[
+{n:"Per-NPC scaling",s:"Done",d:"Config",desc:"Each NPC has unique XYZ scale (0.17x to 4.0x)",code:"vScale in MQuestNPCInfo. Set in npc.xml."},
+{n:"Dynamic scaling",s:"Available",d:"Easy",desc:"NPC grows/shrinks during gameplay",code:"Modify SetScale() over time in OnUpdate()."},
+{n:"Color tinting",s:"Done",d:"Config",desc:"NPCs have RGB color overlay",code:"vColor in MQuestNPCInfo."},
+{n:"Damage flash",s:"Available",d:"Easy",desc:"NPC flashes red when hit",code:"Temporarily change vColor to red on damage, revert after 0.1s."},
+{n:"Transparency",s:"Available",d:"Medium",desc:"Ghost NPCs are semi-transparent",code:"Set alpha value in render pass for Ghost (ID 103)."}
+]}
+]},
+{name:"Spawning & Waves",icon:"\u267B",color:"#9B59B6",subs:[
+{name:"Spawn Triggers",files:["MQuestNPCSpawnTrigger.h/cpp"],features:[
+{n:"Timed spawning",s:"Done",d:"Config",desc:"Spawn NPCs at configurable intervals",code:"nSpawnTickTime in SpawnTriggerInfo."},
+{n:"Spawn count control",s:"Done",d:"Config",desc:"N NPCs per spawn event",code:"nSpawnNPCCount in trigger config."},
+{n:"Spawn gating",s:"Done",d:"Config",desc:"Only spawn if NPC count within min-max range",code:"nCurrMinNPCCount, nCurrMaxNPCCount."},
+{n:"Weighted random selection",s:"Done",d:"Config",desc:"Probability-based NPC type choice per spawn",code:"GetRandomNPC() uses fRate weights."},
+{n:"Boss spawn trigger",s:"Available",d:"Medium",desc:"Spawn boss after killing N regular NPCs",code:"Check m_nBossCount + total kill counter."},
+{n:"Ambush spawning",s:"Available",d:"Medium",desc:"Spawn NPCs behind player positions",code:"Use spawn positions opposite to player facing direction."}
+]},
+{name:"Wave/Round System",files:["MMatchQuestRound.h/cpp"],features:[
+{n:"Progressive difficulty",s:"Done",d:"Done",desc:"Each round increases NPC count and types",code:"ClearConditionNPCCount() and MaxCurrNPCCount() scale with round number."},
+{n:"NPC type escalation",s:"Done",d:"Done",desc:"Later rounds introduce stronger NPCs",code:"RandomNPC() dice tables by round."},
+{n:"Custom wave compositions",s:"Available",d:"Medium",desc:"Define exact NPC types and counts per wave",code:"Override RandomNPC() with fixed NPC lists per round number."},
+{n:"Wave announcements",s:"Available",d:"Easy",desc:"Notify players of incoming wave type",code:"Route MC_QUEST_GAME_INFO command with wave data."},
+{n:"Rest periods",s:"Available",d:"Easy",desc:"Pause between waves for healing",code:"Add delay state in ProcessNPCSpawn()."}
+]}
+]},
+{name:"Loot & Rewards",icon:"\u2B50",color:"#F1C40F",subs:[
+{name:"Drop Tables",files:["MQuestDropTable.h/cpp"],features:[
+{n:"NPC-specific loot tables",s:"Done",d:"Config",desc:"Each NPC type has its own drop table",code:"nDropTableID per NPC. Configured in droptable.xml."},
+{n:"Quality-scaled drops",s:"Done",d:"Config",desc:"Higher quest level = better item drops",code:"Roll(outItem, nDropTableID, nQL) \u2014 5 quality levels."},
+{n:"3 drop types",s:"Done",d:"Done",desc:"Health packs, quest items, equipment",code:"QDIT_WORLDITEM, QDIT_QUESTITEM, QDIT_ZITEM."},
+{n:"Guaranteed boss drops",s:"Available",d:"Config",desc:"Boss NPCs always drop specific item",code:"Set rate to 1000 (100%) in droptable.xml."},
+{n:"Currency drops",s:"Available",d:"Medium",desc:"NPCs drop gold/bounty on death",code:"Add new MQuestDropItemType for currency."},
+{n:"Rare drop notifications",s:"Available",d:"Easy",desc:"Alert all players when rare item drops",code:"Route special chat command on drop with rate < threshold."}
+]},
+{name:"Rewards & Bible",files:["MMatchRuleBaseQuest.cpp"],features:[
+{n:"XP/BP per sector",s:"Done",d:"Config",desc:"Bonus experience for clearing sectors",code:"nSectorXP, nSectorBP in scenario config."},
+{n:"Death penalty",s:"Available",d:"Easy",desc:"Reduce rewards based on death count",code:"nDeathCount tracked but unused. Apply multiplier."},
+{n:"Kill combo bonus",s:"Available",d:"Medium",desc:"Bonus XP for rapid successive kills",code:"Track kill timestamps. Award bonus if kills within 2s window."},
+{n:"Monster encyclopedia",s:"Done",d:"Done",desc:"Track encountered NPC types (IDs 151-179)",code:"m_MonsterBibleCatalogue maps page index to NPC type."},
+{n:"First-kill notification",s:"Done",d:"Done",desc:"Alert on first kill of new NPC type",code:"PostNewMonsterInfo() sends MC_MATCH_NEW_MONSTER_INFO."}
+]}
+]},
+{name:"NPC Walker Mode",icon:"\uD83D\uDEB6",color:"#1ABC9C",subs:[
+{name:"Mesh & Identity",files:["ZRuleNPCWalker::SwapCharacterMesh()"],features:[
+{n:"Player mesh swap",s:"Done",d:"Done",desc:"Player appears as selected NPC",code:"SwapCharacterMesh() \u2014 cleans old mesh, loads NPC mesh, sets scale."},
+{n:"Remote player swap",s:"Done",d:"Done",desc:"Other players also appear as NPCs",code:"Tracked via m_SwappedCharUIDs set."},
+{n:"Tab cycling (33 NPCs)",s:"Done",d:"Done",desc:"Tab key cycles through all 33 NPC types",code:"m_nCurrentNPCIndex into s_WalkerNPCs[33]."},
+{n:"Random NPC on join",s:"Available",d:"Easy",desc:"Each player gets random NPC on start",code:"Randomize m_nCurrentNPCIndex in constructor."},
+{n:"NPC-locked mode",s:"Available",d:"Easy",desc:"Player stays as one NPC (Tab disabled)",code:"Add lock flag, skip Tab key handler."},
+{n:"Team NPC themes",s:"Available",d:"Easy",desc:"All team members as same NPC family",code:"Filter s_WalkerNPCs[] by GetNPCFamily()."}
+]},
+{name:"Dummy NPCs",files:["ZNPCWalkerDummy.h/cpp"],features:[
+{n:"Mirror dummy",s:"Done",d:"Done",desc:"Dummy copies player emotes",code:"QueueAnimation() for deferred playback."},
+{n:"Patrol dummies",s:"Done",d:"Done",desc:"Autonomous NPCs walking between waypoints",code:"EnablePatrol(a, b, speed)."},
+{n:"Pet system",s:"Available",d:"Easy",desc:"Dummy follows player like a pet",code:"Update chase target to player position each frame."},
+{n:"NPC army",s:"Available",d:"Easy",desc:"Spawn 10+ dummies that all follow player",code:"Multiple chase dummies with different speeds."},
+{n:"Photo mode",s:"Available",d:"Easy",desc:"Freeze all dummies for screenshots",code:"Pause flag, skip OnUpdate() movement."},
+{n:"NPC theater",s:"Available",d:"Medium",desc:"Script dummy movements for cutscenes",code:"Chain patrol waypoints with timing and animations."}
+]},
+{name:"Test & Debug",files:["ZRuleNPCWalker.cpp"],features:[
+{n:"Test all animations",s:"Done",d:"Done",desc:"F6 cycles through 26 emotes with PASS/FAIL",code:"UpdateTestAll() \u2014 0.4s per animation."},
+{n:"Auto-cycle NPCs",s:"Done",d:"Done",desc:"F9 cycles through all 33 NPCs (2s each)",code:"AUTO_CYCLE_MS = 2000."},
+{n:"Mesh verification",s:"Done",d:"Done",desc:"Verify all 33 NPC meshes load",code:"VerifyAllNPCMeshes() with PASS/FAIL logging."},
+{n:"NPC stats overlay",s:"Available",d:"Easy",desc:"Show HP, speed, scale, grade on screen",code:"Extend OnDraw() with MQuestNPCInfo fields."}
+]}
+]},
+{name:"Sound & Audio",icon:"\u266B",color:"#E67E22",subs:[
+{name:"NPC Sounds",files:["ZActorSound.h","ZSoundEngine.h/cpp"],features:[
+{n:"3 sound types per NPC",s:"Done",d:"Done",desc:"Attack, wound, death sounds (82 WAV total)",code:"szSoundName[NPC_SOUND_END][128] \u2014 3D positional audio."},
+{n:"Idle ambient sounds",s:"Available",d:"Easy",desc:"NPCs make periodic sounds while idle",code:"Add NPC_SOUND_IDLE (index 3). Play on timer during idle state."},
+{n:"Footstep sounds",s:"Available",d:"Easy",desc:"Walking/running sounds tied to movement",code:"Trigger sound on walk/run animation frame events."},
+{n:"Boss music",s:"Available",d:"Medium",desc:"Special background music during boss fights",code:"Trigger music change in ZSoundEngine when boss spawned."},
+{n:"War cry",s:"Available",d:"Easy",desc:"Group sound when NPCs enter combat",code:"Play attack sound on ZBEHAVIOR_INPUT_ATTACKED transition."}
+]}
+]},
+{name:"Networking",icon:"\uD83C\uDF10",color:"#3498DB",subs:[
+{name:"NPC Sync",files:["MSharedCommandTable.cpp"],features:[
+{n:"Full sync suite",s:"Done",d:"Done",desc:"Spawn, death, control, position, HP, attack sync",code:"MC_QUEST_NPC_SPAWN, MC_QUEST_NPC_DEAD, etc. All implemented."},
+{n:"Walker mesh sync",s:"Available",d:"Medium",desc:"Sync mesh swaps to other players in multiplayer",code:"Add MC_NPCWALKER_MESH_SWAP command."},
+{n:"Emote sync",s:"Available",d:"Medium",desc:"Broadcast emotes to other players",code:"Add MC_NPCWALKER_EMOTE command with slot index."},
+{n:"Load-balanced control",s:"Done",d:"Done",desc:"Player with fewest NPCs gets next one",code:"FindSuitableController() by GetNPCControlScore()."},
+{n:"Latency reassignment",s:"Done",d:"Done",desc:"High-lag (>2s) players lose NPC control",code:"PING_LOST_LIMIT = 2000ms."},
+{n:"Controller preference",s:"Available",d:"Easy",desc:"Prefer low-latency players for bosses",code:"Modify FindSuitableController() to weight by ping for boss-grade."}
+]}
+]},
+{name:"Server Rules",icon:"\u2699",color:"#8E44AD",subs:[
+{name:"Game Modes",files:["MMatchRuleQuest.h/cpp","MMatchRuleNPCWalker.h/cpp"],features:[
+{n:"Quest sectors",s:"Done",d:"Done",desc:"Linked map sector progression",code:"MoveToNextSector(), OnRequestMovetoPortal()."},
+{n:"Sacrifice items",s:"Done",d:"Done",desc:"Special items unlock harder scenarios",code:"MQuestSacrificeSlot[MAX_SLOT]."},
+{n:"Walker sandbox",s:"Available",d:"Medium",desc:"Spawn/remove real NPC actors via commands",code:"Extend MMatchRuleNPCWalker with MMatchNPCManager."},
+{n:"Objective mode",s:"Available",d:"Medium",desc:"Reach location while NPCs attack",code:"Add waypoint goal + proximity check in server rule."},
+{n:"Kill tracking",s:"Available",d:"Medium",desc:"Optional kill counter for Walker mode",code:"Add counter to MMatchRuleNPCWalker, route to clients."}
+]}
+]},
+{name:"Skills & Abilities",icon:"\u2604",color:"#E74C3C",subs:[
+{name:"NPC Skill System",files:["ZModule_Skills.h","ZSkill.h"],features:[
+{n:"4 skill slots per NPC",s:"Done",d:"Config",desc:"Each NPC can have up to 4 skills",code:"nSkills + nSkillIDs[] in MQuestNPCInfo."},
+{n:"Pre/execute/post cast",s:"Done",d:"Done",desc:"Skills have windup, execution, cooldown",code:"PreExcute(), Excute(), LastExcute()."},
+{n:"Healing skills",s:"Available",d:"Medium",desc:"NPCs heal self or nearby allies",code:"Add heal skill type that reduces HP deficit."},
+{n:"Summon skills",s:"Available",d:"Medium",desc:"NPC summons additional NPCs during combat",code:"Trigger SpawnNPC() from skill handler."},
+{n:"Buff/debuff skills",s:"Available",d:"Hard",desc:"NPCs apply status effects (slow, speed boost)",code:"Add ZModule_StatusEffects with timed modifiers."},
+{n:"Shield skills",s:"Available",d:"Easy",desc:"Temporary damage immunity bubble",code:"Set bNeverBlasted + reduce damage to 0 for duration."},
+{n:"Enrage skills",s:"Available",d:"Medium",desc:"NPC gets stronger at low HP",code:"Check HP < 25%, multiply nWeaponDamage and fSpeed."}
+]}
+]},
+{name:"Configuration",icon:"\u2699",color:"#95A5A6",subs:[
+{name:"XML Config",files:["server/npc.xml","client/system/npc.xml"],features:[
+{n:"All NPC stats tunable",s:"Done",d:"Config",desc:"HP, AP, speed, damage, scale, collision \u2014 all XML",code:"35+ attributes per NPC entry in npc.xml."},
+{n:"AI intelligence/agility",s:"Done",d:"Config",desc:"1-5 scale for pathfinding and attack frequency",code:"int and agility attributes in npc.xml."},
+{n:"Global AI tuning",s:"Done",d:"Config",desc:"Randomness ratios for all NPCs",code:"<AI_VALUE> section with SHAKING ratios."},
+{n:"Add new NPC type",s:"Available",d:"Medium",desc:"Define entirely new NPC with unique stats and mesh",code:"Add enum to MQuestNPC.h + entry in npc.xml + mesh in model/npc.xml."},
+{n:"Import new models",s:"Available",d:"Medium",desc:"Add 3D models from other GunZ versions",code:"Need compatible ELU format (< 0x5008). Register in model/npc.xml."}
+]}
+]},
+{name:"UI & HUD",icon:"\uD83D\uDDA5",color:"#2ECC71",subs:[
+{name:"Information Display",files:["ZRuleNPCWalker::OnDraw()","ZActor::OnDraw()"],features:[
+{n:"NPC name/ID overlay",s:"Done",d:"Done",desc:"Current NPC name and ID on screen",code:"OnDraw() in ZRuleNPCWalker."},
+{n:"NPC HP bars",s:"Available",d:"Medium",desc:"Floating health bars above each NPC",code:"Render HP bar at NPC world position projected to screen."},
+{n:"Boss HP bar",s:"Available",d:"Medium",desc:"Large centered HP bar for boss encounters",code:"Check nGrade >= BOSS, render full-width bar."},
+{n:"Kill counter",s:"Available",d:"Easy",desc:"Show NPCs killed / total on screen",code:"Track kill count in quest game info."},
+{n:"Wave indicator",s:"Available",d:"Easy",desc:"Show current wave number and progress",code:"Display round from MMatchQuestRound."},
+{n:"Damage numbers",s:"Available",d:"Medium",desc:"Floating damage text at hit position",code:"Spawn text particle at srcPos in OnDamaged()."},
+{n:"NPC radar/minimap",s:"Available",d:"Medium",desc:"NPC positions on minimap",code:"Render NPC positions relative to player."},
+{n:"NPC stats panel",s:"Available",d:"Easy",desc:"Full NPC stats in Walker mode",code:"Extend OnDraw() with MQuestNPCInfo fields."},
+{n:"Screenshot mode",s:"Available",d:"Easy",desc:"Hide all HUD for clean screenshots",code:"Toggle visibility flag, skip all rendering."}
+]}
+]},
+{name:"Maps & Navigation",icon:"\uD83D\uDDFA",color:"#16A085",subs:[
+{name:"Navigation",files:["ZBrain.cpp","RNavigationMesh"],features:[
+{n:"Nav mesh pathfinding",s:"Done",d:"Done",desc:"NPCs navigate around obstacles",code:"ZBrain::BuildPath() queries RNavigationMesh."},
+{n:"Dynamic nav weights",s:"Done",d:"Done",desc:"Pathfinding costs update during gameplay",code:"ZQuest::UpdateNavMeshWeight(fDelta)."},
+{n:"No-go zones",s:"Available",d:"Medium",desc:"Define areas NPCs avoid (traps, hazards)",code:"Add high-weight regions to nav mesh."},
+{n:"Patrol path generation",s:"Available",d:"Medium",desc:"Auto-generate patrol routes on nav mesh",code:"Build connected waypoint paths."}
+]},
+{name:"Spawn & Maps",files:["MQuestLevel.h","questmap.xml"],features:[
+{n:"27 spawn positions",s:"Done",d:"Done",desc:"Predefined spawn points per map (0-26)",code:"GetRandomSpawnPosIndex()."},
+{n:"Type-specific spawns",s:"Done",d:"Done",desc:"Melee/ranged/boss at different locations",code:"m_SpawnInfos[MNST_END]."},
+{n:"Multi-sector quests",s:"Done",d:"Done",desc:"Chain map sections with portals",code:"MQuestLevelSectorNode linked list."},
+{n:"Custom walker maps",s:"Available",d:"Hard",desc:"New maps for NPC Walker mode",code:"Add map configs + spawn points in questmap.xml."}
+]}
+]}
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let currentFilter = 'All';
+let searchQuery = '';
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-'+tab));
+  if (tab === 'stats') renderStats();
+  if (tab === 'notes') loadNotes();
+}
+
+// ═══════════════════════════════════════════════════════════
+// SEARCH & FILTER
+// ═══════════════════════════════════════════════════════════
+function onSearch() {
+  searchQuery = document.getElementById('searchInput').value.toLowerCase();
+  renderFeatures();
+}
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+  renderFeatures();
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER FEATURES
+// ═══════════════════════════════════════════════════════════
+function matchFeature(f) {
+  if (currentFilter === 'Available' && f.s !== 'Available') return false;
+  if (currentFilter === 'Done' && f.s !== 'Done') return false;
+  if (currentFilter === 'Easy' && f.d !== 'Easy') return false;
+  if (searchQuery) {
+    const hay = (f.n + ' ' + f.desc + ' ' + f.code).toLowerCase();
+    if (!hay.includes(searchQuery)) return false;
+  }
+  return true;
+}
+
+function tagClass(status) {
+  return 'tag tag-' + status.toLowerCase();
+}
+
+function renderFeatures() {
+  const el = document.getElementById('featureList');
+  let html = '';
+
+  DATA.forEach((cat, ci) => {
+    let catFeats = 0, catTotal = 0, catDone = 0;
+    cat.subs.forEach(sub => {
+      sub.features.forEach(f => {
+        catTotal++;
+        if (f.s === 'Done') catDone++;
+        if (matchFeature(f)) catFeats++;
+      });
+    });
+    if (catFeats === 0) return;
+
+    const pct = catTotal > 0 ? Math.round(catDone/catTotal*100) : 0;
+    html += `<div class="category-card" id="cat${ci}" onclick="toggleCat(${ci})">
+      <div class="category-header" style="border-left-color:${cat.color}">
+        <span class="cat-icon">${cat.icon}</span>
+        <div class="cat-info">
+          <div class="cat-name" style="color:${cat.color}">${cat.name}</div>
+          <div class="cat-count">${catDone}/${catTotal} done \u2022 ${catFeats} shown</div>
+        </div>
+        <span class="cat-arrow">\u25B6</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+      <div class="subcategory">`;
+
+    cat.subs.forEach(sub => {
+      const subFeats = sub.features.filter(matchFeature);
+      if (subFeats.length === 0) return;
+      html += `<div class="sub-header">${sub.name}</div>`;
+      html += `<div class="sub-files">${sub.files.join(' \u2022 ')}</div>`;
+      subFeats.forEach(f => {
+        const marker = f.s === 'Done' ? '\u2713' : '\u25CB';
+        const markerColor = f.s === 'Done' ? 'var(--green)' : 'var(--orange)';
+        html += `<div class="feature-row" onclick="event.stopPropagation();showFeature('${esc(f.n)}','${esc(f.s)}','${esc(f.d)}','${esc(f.desc)}','${esc(f.code)}','${esc(sub.files.join(", "))}')">
+          <div class="feat-top">
+            <span class="feat-marker" style="color:${markerColor}">${marker}</span>
+            <span class="feat-name">${f.n}</span>
+            <div class="feat-tags">
+              <span class="${tagClass(f.s)}">${f.s}</span>
+              <span class="${tagClass(f.d)}">${f.d}</span>
+            </div>
+          </div>
+          <div class="feat-desc">${f.desc}</div>
+        </div>`;
+      });
+    });
+    html += `</div></div>`;
+  });
+
+  el.innerHTML = html;
+  updateStats();
+}
+
+function esc(s) { return s.replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+function toggleCat(i) {
+  document.getElementById('cat'+i).classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════════════
+// FEATURE DETAIL MODAL
+// ═══════════════════════════════════════════════════════════
+function showFeature(name, status, diff, desc, code, files) {
+  const mc = document.getElementById('modalContent');
+  mc.innerHTML = `
+    <div class="modal-title">${name}</div>
+    <div class="modal-tags">
+      <span class="${tagClass(status)}">${status}</span>
+      <span class="${tagClass(diff)}">${diff}</span>
+    </div>
+    <div class="modal-section">
+      <h3>Description</h3>
+      <p>${desc}</p>
+    </div>
+    <div class="modal-section">
+      <h3>Implementation Notes</h3>
+      <div class="code-block">${code}</div>
+    </div>
+    <div class="modal-section">
+      <h3>Source Files</h3>
+      <div class="modal-files">${files.split(', ').map(f => '<div>'+f+'</div>').join('')}</div>
+    </div>
+    <div style="margin-top:16px">
+      <button class="notes-btn primary" onclick="addToNotes('${esc(name)}','${esc(status)}','${esc(diff)}','${esc(desc)}')">Add to Notes</button>
+    </div>
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target.classList.contains('modal-overlay')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+function addToNotes(name, status, diff, desc) {
+  const ta = document.getElementById('notesArea');
+  const entry = `\n## ${name}\n- **Status**: ${status} | **Difficulty**: ${diff}\n- ${desc}\n- **Priority**: \n- **Notes**: \n`;
+  ta.value += entry;
+  autoSaveNotes();
+  document.getElementById('modal').classList.remove('open');
+  toast('Added to notes!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// NOTES — localStorage + GitHub API
+// ═══════════════════════════════════════════════════════════
+function loadNotes() {
+  const saved = localStorage.getItem('npc_notes');
+  if (saved) document.getElementById('notesArea').value = saved;
+  // Load GH config
+  const cfg = JSON.parse(localStorage.getItem('npc_gh_config') || '{}');
+  if (cfg.token) document.getElementById('ghToken').value = cfg.token;
+  if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
+  if (cfg.branch) document.getElementById('ghBranch').value = cfg.branch;
+  if (cfg.path) document.getElementById('ghPath').value = cfg.path;
+}
+
+function autoSaveNotes() {
+  localStorage.setItem('npc_notes', document.getElementById('notesArea').value);
+  document.getElementById('notesStatus').textContent = 'Auto-saved locally \u2022 ' + new Date().toLocaleTimeString();
+}
+
+function saveGHConfig() {
+  localStorage.setItem('npc_gh_config', JSON.stringify({
+    token: document.getElementById('ghToken').value,
+    repo: document.getElementById('ghRepo').value,
+    branch: document.getElementById('ghBranch').value,
+    path: document.getElementById('ghPath').value,
+  }));
+}
+
+function insertTimestamp() {
+  const ta = document.getElementById('notesArea');
+  const ts = `\n---\n### ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}\n`;
+  const pos = ta.selectionStart;
+  ta.value = ta.value.substring(0, pos) + ts + ta.value.substring(pos);
+  autoSaveNotes();
+}
+
+function clearNotes() {
+  if (confirm('Clear all notes? This cannot be undone.')) {
+    document.getElementById('notesArea').value = '# NPC Feature Notes\n\n';
+    autoSaveNotes();
+  }
+}
+
+async function pullNotes() {
+  const cfg = getGHConfig();
+  if (!cfg) return;
+  try {
+    document.getElementById('notesStatus').textContent = 'Pulling from GitHub...';
+    const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}`, {
+      headers: { 'Authorization': 'token ' + cfg.token, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (res.status === 404) {
+      toast('No notes.md found on GitHub yet. Push to create it.');
+      return;
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const content = atob(data.content.replace(/\n/g, ''));
+    document.getElementById('notesArea').value = content;
+    autoSaveNotes();
+    localStorage.setItem('npc_notes_sha', data.sha);
+    toast('Pulled from GitHub!');
+    document.getElementById('notesStatus').textContent = 'Pulled from GitHub \u2022 ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    toast('Pull failed: ' + e.message);
+    document.getElementById('notesStatus').textContent = 'Pull failed: ' + e.message;
+  }
+}
+
+async function pushNotes() {
+  const cfg = getGHConfig();
+  if (!cfg) return;
+  try {
+    document.getElementById('notesStatus').textContent = 'Pushing to GitHub...';
+    const content = document.getElementById('notesArea').value;
+    const b64 = btoa(unescape(encodeURIComponent(content)));
+
+    // Get current SHA if exists
+    let sha = localStorage.getItem('npc_notes_sha') || null;
+    if (!sha) {
+      try {
+        const check = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}`, {
+          headers: { 'Authorization': 'token ' + cfg.token }
+        });
+        if (check.ok) {
+          const d = await check.json();
+          sha = d.sha;
+        }
+      } catch(e) {}
+    }
+
+    const body = {
+      message: 'Update notes.md from NPC Feature Browser',
+      content: b64,
+      branch: cfg.branch
+    };
+    if (sha) body.sha = sha;
+
+    const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${cfg.path}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'token ' + cfg.token,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.message || 'HTTP ' + res.status);
+    }
+    const result = await res.json();
+    localStorage.setItem('npc_notes_sha', result.content.sha);
+    toast('Pushed to GitHub!');
+    document.getElementById('notesStatus').textContent = 'Pushed to GitHub \u2022 ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    toast('Push failed: ' + e.message);
+    document.getElementById('notesStatus').textContent = 'Push failed: ' + e.message;
+  }
+}
+
+function getGHConfig() {
+  const token = document.getElementById('ghToken').value.trim();
+  const repo = document.getElementById('ghRepo').value.trim();
+  const branch = document.getElementById('ghBranch').value.trim();
+  const path = document.getElementById('ghPath').value.trim();
+  if (!token) { toast('Enter GitHub token first'); return null; }
+  if (!repo) { toast('Enter repo name'); return null; }
+  return { token, repo, branch: branch || 'feature-library', path: path || 'notes.md' };
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════════════
+function updateStats() {
+  let total=0, done=0;
+  DATA.forEach(c => c.subs.forEach(s => s.features.forEach(f => { total++; if(f.s==='Done') done++; })));
+  document.getElementById('topStats').textContent = `${done}/${total} done`;
+}
+
+function renderStats() {
+  let total=0, done=0, avail=0, easy=0, medium=0, hard=0;
+  DATA.forEach(c => c.subs.forEach(s => s.features.forEach(f => {
+    total++;
+    if(f.s==='Done') done++; else avail++;
+    if(f.d==='Easy') easy++;
+    if(f.d==='Medium') medium++;
+    if(f.d==='Hard') hard++;
+  })));
+
+  let html = `
+    <div style="padding:12px">
+      <h2 style="margin-bottom:12px">Project Stats</h2>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" style="color:var(--text)">${total}</div><div class="stat-label">Total Features</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)">${done}</div><div class="stat-label">Implemented</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--orange)">${avail}</div><div class="stat-label">Available</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${Math.round(done/total*100)}%</div><div class="stat-label">Complete</div></div>
+      </div>
+      <h3 style="margin:16px 0 8px;color:var(--subtext)">By Difficulty</h3>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" style="color:#2ecc71">${easy}</div><div class="stat-label">Easy</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:#f39c12">${medium}</div><div class="stat-label">Medium</div></div>
+      </div>
+      <h3 style="margin:16px 0 8px;color:var(--subtext)">By Category</h3>`;
+
+  DATA.forEach(cat => {
+    let ct=0, cd=0;
+    cat.subs.forEach(s => s.features.forEach(f => { ct++; if(f.s==='Done') cd++; }));
+    const pct = ct > 0 ? Math.round(cd/ct*100) : 0;
+    html += `<div class="cat-stat-row">
+      <span style="font-size:16px">${cat.icon}</span>
+      <span style="font-size:12px;min-width:120px;color:${cat.color}">${cat.name}</span>
+      <div class="cat-stat-bar"><div class="cat-stat-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+      <span class="cat-stat-text">${cd}/${ct}</span>
+    </div>`;
+  });
+
+  html += '</div>';
+  document.getElementById('statsContent').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+renderFeatures();
+</script>
+</body>
+</html>
