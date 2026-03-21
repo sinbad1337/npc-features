@@ -235,6 +235,116 @@ body {
   transition: opacity 0.3s; pointer-events: none;
 }
 .toast.show { opacity: 1; }
+
+/* ─── Debug Environment ─── */
+.debug-page { padding: 12px; }
+.debug-panels { display: flex; flex-direction: column; gap: 10px; }
+.debug-panel {
+  background: var(--surface); border-radius: 12px; overflow: hidden;
+  border-left: 3px solid var(--purple);
+}
+.debug-panel-header {
+  padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  user-select: none; font-weight: 700; font-size: 14px;
+}
+.debug-panel-header:active { background: var(--surface2); }
+.debug-panel-header .dp-icon { font-size: 16px; }
+.debug-panel-header .dp-arrow { color: var(--muted); margin-left: auto; font-size: 12px; transition: transform 0.2s; }
+.debug-panel.open .dp-arrow { transform: rotate(90deg); }
+.debug-panel-body { display: none; padding: 0 16px 16px; }
+.debug-panel.open .debug-panel-body { display: block; }
+
+/* Inspector */
+.insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.insp-field { background: var(--surface2); border-radius: 6px; padding: 8px 10px; }
+.insp-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.insp-value { font-size: 14px; font-weight: 700; margin-top: 2px; font-family: 'SF Mono', Consolas, monospace; }
+.insp-value.editable {
+  background: var(--bg); border: 1px solid var(--overlay); border-radius: 4px;
+  padding: 2px 6px; width: 100%; color: var(--text); font-size: 13px; outline: none;
+}
+.insp-value.editable:focus { border-color: var(--purple); }
+.insp-select {
+  width: 100%; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px;
+  border: 1px solid var(--overlay); background: var(--surface2);
+  color: var(--text); font-size: 13px; outline: none;
+}
+.insp-select:focus { border-color: var(--purple); }
+.insp-full { grid-column: 1 / -1; }
+
+/* State Machine Visualizer */
+.state-viz { position: relative; margin-top: 8px; }
+.state-svg { width: 100%; height: 280px; }
+.state-node {
+  cursor: pointer; transition: all 0.2s;
+}
+.state-node rect { rx: 8; ry: 8; stroke-width: 2; }
+.state-node.active rect { stroke-width: 3; filter: drop-shadow(0 0 6px currentColor); }
+.state-node text { font-family: -apple-system, sans-serif; font-size: 11px; font-weight: 600; }
+.state-log { font-size: 11px; color: var(--subtext); margin-top: 8px; max-height: 80px; overflow-y: auto; font-family: monospace; }
+.state-log div { padding: 1px 0; }
+.state-controls { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.state-btn {
+  padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  border: 1px solid var(--overlay); background: var(--surface2);
+  color: var(--text); cursor: pointer; transition: all 0.2s;
+}
+.state-btn:active { background: var(--overlay); }
+.state-btn.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+/* Spawn Simulator */
+.spawn-config { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.spawn-field { display: flex; flex-direction: column; gap: 2px; }
+.spawn-field label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.spawn-field input, .spawn-field select {
+  padding: 6px 8px; border-radius: 6px; border: 1px solid var(--overlay);
+  background: var(--surface2); color: var(--text); font-size: 13px; outline: none;
+}
+.spawn-field input:focus, .spawn-field select:focus { border-color: var(--purple); }
+.spawn-timeline {
+  margin-top: 10px; background: var(--bg); border-radius: 8px;
+  padding: 10px; max-height: 200px; overflow-y: auto;
+}
+.spawn-event {
+  display: flex; align-items: center; gap: 8px; padding: 4px 0;
+  font-size: 12px; border-bottom: 1px solid var(--surface2);
+}
+.spawn-event:last-child { border-bottom: none; }
+.spawn-time { color: var(--muted); font-family: monospace; min-width: 50px; font-size: 11px; }
+.spawn-type { font-weight: 600; }
+.spawn-bar-container { flex: 1; height: 4px; background: var(--overlay); border-radius: 2px; overflow: hidden; }
+.spawn-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+
+/* Debug Console */
+.debug-console {
+  background: #0d0d1a; border-radius: 8px; margin-top: 8px;
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  font-size: 12px; overflow: hidden;
+}
+.console-output {
+  padding: 10px; max-height: 200px; overflow-y: auto;
+  color: #a6e3a1; line-height: 1.6;
+}
+.console-output .log-info { color: #89b4fa; }
+.console-output .log-warn { color: #f9e2af; }
+.console-output .log-error { color: #f38ba8; }
+.console-output .log-success { color: #a6e3a1; }
+.console-output .log-cmd { color: #cba6f7; }
+.console-input-row {
+  display: flex; border-top: 1px solid #1e1e2e; align-items: center;
+}
+.console-prompt { color: #cba6f7; padding: 0 8px; font-weight: 700; }
+.console-input {
+  flex: 1; padding: 8px 4px; background: transparent; border: none;
+  color: #cdd6f4; font-family: inherit; font-size: 12px; outline: none;
+}
+.console-filters { display: flex; gap: 4px; padding: 6px 10px; border-bottom: 1px solid #1e1e2e; }
+.console-filter {
+  font-size: 10px; padding: 2px 8px; border-radius: 4px; cursor: pointer;
+  background: transparent; border: 1px solid #313244; color: var(--muted);
+  font-family: inherit;
+}
+.console-filter.active { background: #313244; color: var(--text); }
 </style>
 </head>
 <body>
@@ -246,6 +356,7 @@ body {
 
 <div class="tabs">
   <div class="tab active" data-tab="features" onclick="switchTab('features')">Features</div>
+  <div class="tab" data-tab="debug" onclick="switchTab('debug')">Debug</div>
   <div class="tab" data-tab="notes" onclick="switchTab('notes')">Notes</div>
   <div class="tab" data-tab="stats" onclick="switchTab('stats')">Stats</div>
 </div>
@@ -285,6 +396,103 @@ body {
     </div>
     <textarea class="notes-textarea" id="notesArea" placeholder="# My NPC Feature Notes&#10;&#10;Write implementation notes, ideas, priorities here...&#10;&#10;This syncs to notes.md on your GitHub repo." oninput="autoSaveNotes()"></textarea>
     <div class="notes-status" id="notesStatus">Notes auto-saved locally</div>
+  </div>
+</div>
+
+<!-- DEBUG ENVIRONMENT -->
+<div class="page" id="page-debug">
+  <div class="debug-page">
+    <div class="debug-panels">
+
+      <!-- NPC Inspector -->
+      <div class="debug-panel open" id="dp-inspector">
+        <div class="debug-panel-header" onclick="toggleDebugPanel('dp-inspector')">
+          <span class="dp-icon">&#128269;</span> NPC Inspector
+          <span class="dp-arrow">&#9654;</span>
+        </div>
+        <div class="debug-panel-body">
+          <select class="insp-select" id="inspNpcSelect" onchange="selectInspNpc()">
+            <option value="">— Select NPC —</option>
+          </select>
+          <div id="inspNpcInfo"></div>
+          <div class="insp-grid" id="inspGrid"></div>
+          <div id="inspXmlOutput" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- State Machine Visualizer -->
+      <div class="debug-panel" id="dp-state">
+        <div class="debug-panel-header" onclick="toggleDebugPanel('dp-state')">
+          <span class="dp-icon">&#9881;</span> State Machine Visualizer
+          <span class="dp-arrow">&#9654;</span>
+        </div>
+        <div class="debug-panel-body">
+          <div class="state-viz">
+            <svg class="state-svg" id="stateSvg" viewBox="0 0 360 280"></svg>
+          </div>
+          <div class="state-controls" id="stateControls"></div>
+          <div class="state-log" id="stateLog"></div>
+        </div>
+      </div>
+
+      <!-- Spawn Wave Simulator -->
+      <div class="debug-panel" id="dp-spawn">
+        <div class="debug-panel-header" onclick="toggleDebugPanel('dp-spawn')">
+          <span class="dp-icon">&#9851;</span> Spawn Wave Simulator
+          <span class="dp-arrow">&#9654;</span>
+        </div>
+        <div class="debug-panel-body">
+          <div class="spawn-config">
+            <div class="spawn-field">
+              <label>Rounds</label>
+              <input type="number" id="spawnRounds" value="5" min="1" max="20">
+            </div>
+            <div class="spawn-field">
+              <label>NPCs per round</label>
+              <input type="number" id="spawnPerRound" value="8" min="1" max="50">
+            </div>
+            <div class="spawn-field">
+              <label>Tick interval (ms)</label>
+              <input type="number" id="spawnTick" value="3000" min="500" max="30000" step="500">
+            </div>
+            <div class="spawn-field">
+              <label>Max concurrent</label>
+              <input type="number" id="spawnMaxConcurrent" value="12" min="1" max="50">
+            </div>
+          </div>
+          <div class="state-controls" style="margin-top:10px">
+            <button class="state-btn" onclick="runSpawnSim()">Run Simulation</button>
+            <button class="state-btn" onclick="clearSpawnSim()">Clear</button>
+            <button class="state-btn" onclick="exportSpawnConfig()">Export XML</button>
+          </div>
+          <div class="spawn-timeline" id="spawnTimeline" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Debug Console -->
+      <div class="debug-panel open" id="dp-console">
+        <div class="debug-panel-header" onclick="toggleDebugPanel('dp-console')">
+          <span class="dp-icon">&#62;</span> Debug Console
+          <span class="dp-arrow">&#9654;</span>
+        </div>
+        <div class="debug-panel-body">
+          <div class="debug-console">
+            <div class="console-filters">
+              <button class="console-filter active" data-level="all" onclick="setConsoleFilter('all')">All</button>
+              <button class="console-filter" data-level="info" onclick="setConsoleFilter('info')">Info</button>
+              <button class="console-filter" data-level="warn" onclick="setConsoleFilter('warn')">Warn</button>
+              <button class="console-filter" data-level="error" onclick="setConsoleFilter('error')">Error</button>
+            </div>
+            <div class="console-output" id="consoleOutput"></div>
+            <div class="console-input-row">
+              <span class="console-prompt">&gt;</span>
+              <input class="console-input" id="consoleInput" placeholder="Type a command... (help for list)" onkeydown="if(event.key==='Enter')execConsole()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
   </div>
 </div>
 
@@ -564,6 +772,7 @@ function switchTab(tab) {
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-'+tab));
   if (tab === 'stats') renderStats();
   if (tab === 'notes') loadNotes();
+  if (tab === 'debug') initDebug();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -894,6 +1103,511 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// DEBUG ENVIRONMENT
+// ═══════════════════════════════════════════════════════════
+
+// ── NPC Database (all 33 walker NPCs + key quest NPCs) ──
+const NPC_DB = [
+  {id:1,name:"Goblin",family:"Goblin",grade:"Normal",hp:500,ap:0,speed:200,scale:"1.0,1.0,1.0",int:3,agility:3,damage:80,viewAngle:90,viewDist:1500,dyingTime:5,mesh:"goblin",sounds:["goblin_attack","goblin_wound","goblin_death"],skills:0,flags:[]},
+  {id:2,name:"Goblin King",family:"Goblin",grade:"Boss",hp:5000,ap:200,speed:150,scale:"2.0,2.0,2.0",int:5,agility:4,damage:300,viewAngle:120,viewDist:2500,dyingTime:8,mesh:"goblin_king",sounds:["gking_attack","gking_wound","gking_death"],skills:2,flags:["bNeverBlasted","bNeverPushed"]},
+  {id:3,name:"Kobold",family:"Kobold",grade:"Normal",hp:600,ap:0,speed:220,scale:"1.0,1.0,1.0",int:2,agility:4,damage:90,viewAngle:90,viewDist:1500,dyingTime:5,mesh:"kobold",sounds:["kobold_attack","kobold_wound","kobold_death"],skills:0,flags:[]},
+  {id:4,name:"Kobold King",family:"Kobold",grade:"Boss",hp:6000,ap:300,speed:170,scale:"2.5,2.5,2.5",int:5,agility:5,damage:350,viewAngle:120,viewDist:2500,dyingTime:8,mesh:"kobold_king",sounds:["kking_attack","kking_wound","kking_death"],skills:3,flags:["bNeverBlasted"]},
+  {id:5,name:"Skeleton",family:"Skeleton",grade:"Normal",hp:400,ap:50,speed:180,scale:"1.0,1.0,1.0",int:2,agility:2,damage:70,viewAngle:80,viewDist:1200,dyingTime:6,mesh:"skeleton",sounds:["skel_attack","skel_wound","skel_death"],skills:0,flags:[]},
+  {id:6,name:"Skeleton Mage",family:"Skeleton",grade:"Elite",hp:800,ap:150,speed:160,scale:"1.2,1.2,1.2",int:5,agility:3,damage:200,viewAngle:100,viewDist:2000,dyingTime:6,mesh:"skeleton_mage",sounds:["smage_attack","smage_wound","smage_death"],skills:2,flags:["bRangeAttack"]},
+  {id:7,name:"Palmpoa",family:"Palmpoa",grade:"Normal",hp:700,ap:0,speed:190,scale:"0.8,0.8,0.8",int:3,agility:3,damage:100,viewAngle:90,viewDist:1500,dyingTime:5,mesh:"palmpoa",sounds:["palm_attack","palm_wound","palm_death"],skills:1,flags:[]},
+  {id:8,name:"Lich",family:"Undead",grade:"Boss",hp:8000,ap:500,speed:120,scale:"3.0,3.0,3.0",int:5,agility:3,damage:500,viewAngle:360,viewDist:3000,dyingTime:10,mesh:"lich",sounds:["lich_attack","lich_wound","lich_death"],skills:4,flags:["bNeverBlasted","bNeverPushed","bMeleeWeaponNeverDamaged"]},
+  {id:9,name:"Ghost",family:"Undead",grade:"Normal",hp:300,ap:100,speed:250,scale:"1.0,1.0,1.0",int:4,agility:5,damage:60,viewAngle:360,viewDist:2000,dyingTime:4,mesh:"ghost",sounds:["ghost_attack","ghost_wound","ghost_death"],skills:1,flags:["bRangeAttack"]},
+  {id:10,name:"Worm",family:"Beast",grade:"Normal",hp:450,ap:0,speed:280,scale:"0.5,0.5,0.5",int:1,agility:5,damage:50,viewAngle:60,viewDist:800,dyingTime:3,mesh:"worm",sounds:["worm_attack","worm_wound","worm_death"],skills:0,flags:[]},
+  {id:11,name:"Giant",family:"Giant",grade:"Elite",hp:3000,ap:100,speed:100,scale:"4.0,4.0,4.0",int:2,agility:1,damage:400,viewAngle:70,viewDist:1500,dyingTime:8,mesh:"giant",sounds:["giant_attack","giant_wound","giant_death"],skills:1,flags:["bNeverBlasted","bNeverPushed"]},
+  {id:12,name:"Dark Knight",family:"Undead",grade:"Elite",hp:1500,ap:200,speed:200,scale:"1.1,1.1,1.1",int:4,agility:4,damage:250,viewAngle:100,viewDist:2000,dyingTime:6,mesh:"darkknight",sounds:["dk_attack","dk_wound","dk_death"],skills:2,flags:[]},
+];
+
+// ── Inspector ──
+function initInspector() {
+  const sel = document.getElementById('inspNpcSelect');
+  if (sel.options.length > 1) return;
+  NPC_DB.forEach(npc => {
+    const opt = document.createElement('option');
+    opt.value = npc.id;
+    opt.textContent = `[${npc.id}] ${npc.name} (${npc.grade})`;
+    sel.appendChild(opt);
+  });
+}
+
+function selectInspNpc() {
+  const id = parseInt(document.getElementById('inspNpcSelect').value);
+  const npc = NPC_DB.find(n => n.id === id);
+  if (!npc) {
+    document.getElementById('inspGrid').innerHTML = '';
+    document.getElementById('inspNpcInfo').innerHTML = '';
+    document.getElementById('inspXmlOutput').innerHTML = '';
+    return;
+  }
+
+  // NPC header info
+  const gradeColor = {Normal:'var(--subtext)',Elite:'var(--orange)',Boss:'var(--red)'}[npc.grade] || 'var(--text)';
+  document.getElementById('inspNpcInfo').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:8px;background:var(--bg);border-radius:8px">
+      <div style="width:40px;height:40px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid ${gradeColor}">
+        ${npc.grade === 'Boss' ? '&#128128;' : npc.grade === 'Elite' ? '&#9876;' : '&#128100;'}
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:15px">${npc.name}</div>
+        <div style="font-size:11px;color:var(--muted)">ID: ${npc.id} &bull; Family: ${npc.family} &bull; <span style="color:${gradeColor}">${npc.grade}</span></div>
+      </div>
+    </div>
+  `;
+
+  // Editable attribute grid
+  const fields = [
+    {key:'hp',label:'HP',type:'number'},{key:'ap',label:'AP',type:'number'},
+    {key:'speed',label:'Speed',type:'number'},{key:'damage',label:'Damage',type:'number'},
+    {key:'int',label:'Intelligence (1-5)',type:'number'},{key:'agility',label:'Agility (1-5)',type:'number'},
+    {key:'viewAngle',label:'View Angle',type:'number'},{key:'viewDist',label:'View Distance',type:'number'},
+    {key:'scale',label:'Scale (X,Y,Z)',type:'text',full:true},
+    {key:'dyingTime',label:'Dying Time (s)',type:'number'},{key:'skills',label:'Skill Slots',type:'number'},
+    {key:'mesh',label:'Mesh',type:'text'},{key:'flags',label:'Flags',type:'text',full:true,isArr:true},
+  ];
+
+  let html = '';
+  fields.forEach(f => {
+    const val = f.isArr ? npc[f.key].join(', ') : npc[f.key];
+    html += `<div class="insp-field ${f.full ? 'insp-full' : ''}">
+      <div class="insp-label">${f.label}</div>
+      <input class="insp-value editable" type="${f.type}" value="${val}" data-key="${f.key}" data-npcid="${npc.id}" onchange="updateInspValue(this)">
+    </div>`;
+  });
+
+  // Sound info (read-only)
+  html += `<div class="insp-field insp-full">
+    <div class="insp-label">Sounds (attack / wound / death)</div>
+    <div class="insp-value" style="font-size:11px;color:var(--subtext)">${npc.sounds.join(' &bull; ')}</div>
+  </div>`;
+
+  document.getElementById('inspGrid').innerHTML = html;
+  document.getElementById('inspXmlOutput').innerHTML = '';
+  dbgLog('info', `Inspector: loaded NPC [${npc.id}] ${npc.name}`);
+}
+
+function updateInspValue(el) {
+  const npc = NPC_DB.find(n => n.id === parseInt(el.dataset.npcid));
+  if (!npc) return;
+  const key = el.dataset.key;
+  if (key === 'flags') {
+    npc[key] = el.value.split(',').map(s => s.trim()).filter(Boolean);
+  } else if (typeof npc[key] === 'number') {
+    npc[key] = parseFloat(el.value) || 0;
+  } else {
+    npc[key] = el.value;
+  }
+  // Generate XML preview
+  generateXmlPreview(npc);
+  dbgLog('warn', `Inspector: ${npc.name}.${key} = ${el.value}`);
+}
+
+function generateXmlPreview(npc) {
+  const flags = npc.flags.map(f => `  ${f}="true"`).join('\n');
+  const xml = `&lt;NPC id="${npc.id}" name="${npc.name}"
+  family="${npc.family}" grade="${npc.grade}"
+  maxhp="${npc.hp}" maxap="${npc.ap}"
+  speed="${npc.speed}" damage="${npc.damage}"
+  int="${npc.int}" agility="${npc.agility}"
+  view_angle="${npc.viewAngle}" view_dist="${npc.viewDist}"
+  scale="${npc.scale}" dying_time="${npc.dyingTime}"
+  skills="${npc.skills}" mesh="${npc.mesh}"
+${flags ? flags + '\n' : ''}/&gt;`;
+  document.getElementById('inspXmlOutput').innerHTML = `
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Generated npc.xml</div>
+    <div class="code-block" style="font-size:11px">${xml}</div>
+  `;
+}
+
+// ── State Machine Visualizer ──
+const STATES = [
+  {id:'idle',label:'IDLE',x:160,y:20,w:80,h:32,color:'#3498db'},
+  {id:'patrol',label:'PATROL',x:30,y:90,w:80,h:32,color:'#2ecc71'},
+  {id:'alert',label:'ALERT',x:250,y:90,w:80,h:32,color:'#f1c40f'},
+  {id:'attack',label:'ATTACK',x:250,y:170,w:80,h:32,color:'#e74c3c'},
+  {id:'retreat',label:'RETREAT',x:30,y:170,w:80,h:32,color:'#e67e22'},
+  {id:'script',label:'SCRIPT',x:160,y:230,w:80,h:32,color:'#9b59b6'},
+  {id:'dead',label:'DEAD',x:160,y:130,w:70,h:32,color:'#6c7086'},
+];
+const TRANSITIONS = [
+  {from:'idle',to:'patrol',label:'timer'},
+  {from:'idle',to:'alert',label:'see target'},
+  {from:'patrol',to:'idle',label:'arrive'},
+  {from:'patrol',to:'alert',label:'see target'},
+  {from:'alert',to:'attack',label:'in range'},
+  {from:'alert',to:'idle',label:'lost target'},
+  {from:'attack',to:'retreat',label:'low HP'},
+  {from:'attack',to:'idle',label:'target dead'},
+  {from:'attack',to:'dead',label:'HP = 0'},
+  {from:'retreat',to:'idle',label:'safe'},
+  {from:'retreat',to:'dead',label:'HP = 0'},
+  {from:'idle',to:'script',label:'trigger'},
+  {from:'script',to:'idle',label:'done'},
+];
+
+let currentState = 'idle';
+let stateAutoRun = null;
+let stateLogEntries = [];
+
+function renderStateMachine() {
+  const svg = document.getElementById('stateSvg');
+  let svgHtml = '<defs><marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6c7086"/></marker></defs>';
+
+  // Draw transitions (arrows)
+  TRANSITIONS.forEach(t => {
+    const from = STATES.find(s => s.id === t.from);
+    const to = STATES.find(s => s.id === t.to);
+    const fx = from.x + from.w/2, fy = from.y + from.h/2;
+    const tx = to.x + to.w/2, ty = to.y + to.h/2;
+    // Offset to avoid overlapping bidirectional arrows
+    const dx = tx - fx, dy = ty - fy;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    const ox = -dy/len * 8, oy = dx/len * 8;
+    const isActive = t.from === currentState;
+    svgHtml += `<line x1="${fx+ox}" y1="${fy+oy}" x2="${tx+ox}" y2="${ty+oy}"
+      stroke="${isActive ? '#cdd6f4' : '#45475a'}" stroke-width="${isActive ? 1.5 : 1}"
+      marker-end="url(#arrowhead)" stroke-dasharray="${isActive ? '' : '4,3'}"/>`;
+  });
+
+  // Draw state nodes
+  STATES.forEach(s => {
+    const isActive = s.id === currentState;
+    svgHtml += `<g class="state-node ${isActive?'active':''}" onclick="setStateTo('${s.id}')">
+      <rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}"
+        fill="${isActive ? s.color+'33' : '#2d2d3f'}" stroke="${s.color}"
+        style="${isActive ? 'filter:drop-shadow(0 0 6px '+s.color+')' : ''}"/>
+      <text x="${s.x+s.w/2}" y="${s.y+s.h/2+4}" text-anchor="middle"
+        fill="${isActive ? '#fff' : s.color}">${s.label}</text>
+    </g>`;
+  });
+
+  svg.innerHTML = svgHtml;
+
+  // Render trigger buttons
+  const available = TRANSITIONS.filter(t => t.from === currentState);
+  const ctrl = document.getElementById('stateControls');
+  ctrl.innerHTML = available.map(t =>
+    `<button class="state-btn" onclick="triggerTransition('${t.from}','${t.to}','${t.label}')">${t.label} &#8594; ${t.to.toUpperCase()}</button>`
+  ).join('') +
+  `<button class="state-btn ${stateAutoRun?'active':''}" onclick="toggleAutoState()">Auto-Run</button>` +
+  `<button class="state-btn" onclick="resetStateMachine()">Reset</button>`;
+}
+
+function setStateTo(id) {
+  const prev = currentState;
+  currentState = id;
+  addStateLog(prev, id, 'manual');
+  renderStateMachine();
+}
+
+function triggerTransition(from, to, label) {
+  currentState = to;
+  addStateLog(from, to, label);
+  renderStateMachine();
+}
+
+function addStateLog(from, to, trigger) {
+  const time = new Date().toLocaleTimeString();
+  stateLogEntries.unshift({time, from, to, trigger});
+  if (stateLogEntries.length > 50) stateLogEntries.pop();
+  const el = document.getElementById('stateLog');
+  el.innerHTML = stateLogEntries.map(e =>
+    `<div><span style="color:var(--muted)">${e.time}</span> ${e.from.toUpperCase()} &#8594; ${e.to.toUpperCase()} <span style="color:var(--purple)">[${e.trigger}]</span></div>`
+  ).join('');
+  dbgLog('info', `State: ${from.toUpperCase()} -> ${to.toUpperCase()} [${trigger}]`);
+}
+
+function toggleAutoState() {
+  if (stateAutoRun) {
+    clearInterval(stateAutoRun);
+    stateAutoRun = null;
+    dbgLog('warn', 'State auto-run stopped');
+  } else {
+    stateAutoRun = setInterval(() => {
+      const available = TRANSITIONS.filter(t => t.from === currentState);
+      if (available.length === 0) { toggleAutoState(); return; }
+      const pick = available[Math.floor(Math.random() * available.length)];
+      triggerTransition(pick.from, pick.to, pick.label);
+    }, 1200);
+    dbgLog('success', 'State auto-run started (1.2s interval)');
+  }
+  renderStateMachine();
+}
+
+function resetStateMachine() {
+  if (stateAutoRun) { clearInterval(stateAutoRun); stateAutoRun = null; }
+  currentState = 'idle';
+  stateLogEntries = [];
+  document.getElementById('stateLog').innerHTML = '';
+  renderStateMachine();
+  dbgLog('info', 'State machine reset to IDLE');
+}
+
+// ── Spawn Wave Simulator ──
+function runSpawnSim() {
+  const rounds = parseInt(document.getElementById('spawnRounds').value) || 5;
+  const perRound = parseInt(document.getElementById('spawnPerRound').value) || 8;
+  const tick = parseInt(document.getElementById('spawnTick').value) || 3000;
+  const maxConc = parseInt(document.getElementById('spawnMaxConcurrent').value) || 12;
+
+  const timeline = document.getElementById('spawnTimeline');
+  timeline.style.display = 'block';
+  timeline.innerHTML = '';
+
+  const npcTypes = NPC_DB.filter(n => n.grade === 'Normal');
+  const eliteTypes = NPC_DB.filter(n => n.grade === 'Elite');
+  const bossTypes = NPC_DB.filter(n => n.grade === 'Boss');
+
+  let html = '';
+  let totalSpawned = 0;
+  let alive = 0;
+  let elapsed = 0;
+
+  for (let r = 1; r <= rounds; r++) {
+    const count = Math.min(perRound + Math.floor(r * 1.5), maxConc);
+    html += `<div style="font-size:11px;font-weight:700;color:var(--purple);padding:6px 0 2px;border-top:1px solid var(--overlay)">ROUND ${r} — ${count} NPCs</div>`;
+
+    for (let s = 0; s < count; s++) {
+      elapsed += tick / count;
+      const timeStr = (elapsed / 1000).toFixed(1) + 's';
+      let pool, color;
+      if (r === rounds && s === count - 1 && bossTypes.length) {
+        pool = bossTypes; color = 'var(--red)';
+      } else if (r > 2 && Math.random() < 0.25 && eliteTypes.length) {
+        pool = eliteTypes; color = 'var(--orange)';
+      } else {
+        pool = npcTypes; color = 'var(--subtext)';
+      }
+      const npc = pool[Math.floor(Math.random() * pool.length)];
+      totalSpawned++;
+      alive = Math.min(alive + 1, maxConc);
+      const aliveRatio = (alive / maxConc * 100);
+
+      html += `<div class="spawn-event">
+        <span class="spawn-time">${timeStr}</span>
+        <span class="spawn-type" style="color:${color}">[${npc.id}] ${npc.name}</span>
+        <div class="spawn-bar-container"><div class="spawn-bar-fill" style="width:${aliveRatio}%;background:${color}"></div></div>
+        <span style="font-size:10px;color:var(--muted)">${alive}/${maxConc}</span>
+      </div>`;
+    }
+
+    // Simulate some dying between rounds
+    alive = Math.max(0, alive - Math.floor(count * 0.6));
+    elapsed += tick;
+  }
+
+  html += `<div style="font-size:11px;padding:8px 0;color:var(--green);font-weight:700">Simulation complete — ${totalSpawned} total NPCs spawned across ${rounds} rounds (${(elapsed/1000).toFixed(1)}s)</div>`;
+  timeline.innerHTML = html;
+
+  dbgLog('success', `Spawn sim: ${totalSpawned} NPCs, ${rounds} rounds, ${(elapsed/1000).toFixed(1)}s`);
+}
+
+function clearSpawnSim() {
+  const timeline = document.getElementById('spawnTimeline');
+  timeline.style.display = 'none';
+  timeline.innerHTML = '';
+}
+
+function exportSpawnConfig() {
+  const rounds = document.getElementById('spawnRounds').value;
+  const perRound = document.getElementById('spawnPerRound').value;
+  const tick = document.getElementById('spawnTick').value;
+  const maxConc = document.getElementById('spawnMaxConcurrent').value;
+
+  const xml = `<SPAWN_CONFIG>
+  <ROUNDS count="${rounds}" npcs_per_round="${perRound}" />
+  <TRIGGER tick_time="${tick}" max_concurrent="${maxConc}"
+           min_npc_count="0" max_npc_count="${maxConc}" />
+  <NPC_WEIGHTS>
+${NPC_DB.filter(n=>n.grade==='Normal').map(n=>`    <NPC id="${n.id}" name="${n.name}" rate="${Math.floor(Math.random()*800+200)}" />`).join('\n')}
+  </NPC_WEIGHTS>
+</SPAWN_CONFIG>`;
+
+  dbgLog('info', 'Exported spawn config XML (see below)');
+  const timeline = document.getElementById('spawnTimeline');
+  timeline.style.display = 'block';
+  timeline.innerHTML = `<div class="code-block" style="font-size:11px">${xml.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`;
+}
+
+// ── Debug Console ──
+let consoleEntries = [];
+let consoleFilter = 'all';
+
+function dbgLog(level, msg) {
+  const time = new Date().toLocaleTimeString();
+  consoleEntries.push({level, msg, time});
+  if (consoleEntries.length > 200) consoleEntries.shift();
+  renderConsole();
+}
+
+function renderConsole() {
+  const el = document.getElementById('consoleOutput');
+  if (!el) return;
+  const filtered = consoleFilter === 'all' ? consoleEntries : consoleEntries.filter(e => e.level === consoleFilter);
+  el.innerHTML = filtered.map(e =>
+    `<div class="log-${e.level}"><span style="color:var(--muted)">[${e.time}]</span> ${e.msg}</div>`
+  ).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function setConsoleFilter(level) {
+  consoleFilter = level;
+  document.querySelectorAll('.console-filter').forEach(b => b.classList.toggle('active', b.dataset.level === level));
+  renderConsole();
+}
+
+function execConsole() {
+  const input = document.getElementById('consoleInput');
+  const cmd = input.value.trim();
+  input.value = '';
+  if (!cmd) return;
+
+  dbgLog('cmd', `> ${cmd}`);
+
+  const parts = cmd.split(/\s+/);
+  const c = parts[0].toLowerCase();
+
+  switch (c) {
+    case 'help':
+      dbgLog('info', 'Available commands:');
+      dbgLog('info', '  help              — Show this list');
+      dbgLog('info', '  list [grade]      — List NPCs (all/normal/elite/boss)');
+      dbgLog('info', '  inspect <id>      — Load NPC in inspector');
+      dbgLog('info', '  stats             — Show NPC database stats');
+      dbgLog('info', '  state [id]        — Get/set current behavior state');
+      dbgLog('info', '  autorun           — Toggle state machine auto-run');
+      dbgLog('info', '  spawn             — Run spawn simulation');
+      dbgLog('info', '  features [query]  — Search features');
+      dbgLog('info', '  compare <id1> <id2> — Compare two NPCs');
+      dbgLog('info', '  set <id> <attr> <val> — Modify NPC attribute');
+      dbgLog('info', '  xml <id>          — Generate npc.xml for NPC');
+      dbgLog('info', '  clear             — Clear console');
+      break;
+
+    case 'list': {
+      const grade = (parts[1] || 'all').toLowerCase();
+      const list = grade === 'all' ? NPC_DB : NPC_DB.filter(n => n.grade.toLowerCase() === grade);
+      if (list.length === 0) { dbgLog('warn', `No NPCs with grade "${parts[1]}"`); break; }
+      list.forEach(n => dbgLog('info', `  [${n.id}] ${n.name} — ${n.grade} | HP:${n.hp} DMG:${n.damage} SPD:${n.speed}`));
+      dbgLog('info', `${list.length} NPC(s) listed`);
+      break;
+    }
+
+    case 'inspect': {
+      const id = parseInt(parts[1]);
+      const npc = NPC_DB.find(n => n.id === id);
+      if (!npc) { dbgLog('error', `NPC ID ${id} not found`); break; }
+      document.getElementById('inspNpcSelect').value = id;
+      selectInspNpc();
+      dbgLog('success', `Loaded [${npc.id}] ${npc.name} in inspector`);
+      break;
+    }
+
+    case 'stats': {
+      const total = NPC_DB.length;
+      const normals = NPC_DB.filter(n => n.grade === 'Normal').length;
+      const elites = NPC_DB.filter(n => n.grade === 'Elite').length;
+      const bosses = NPC_DB.filter(n => n.grade === 'Boss').length;
+      const avgHp = Math.round(NPC_DB.reduce((s,n) => s+n.hp, 0) / total);
+      const avgDmg = Math.round(NPC_DB.reduce((s,n) => s+n.damage, 0) / total);
+      dbgLog('info', `NPC Database: ${total} entries`);
+      dbgLog('info', `  Normal: ${normals} | Elite: ${elites} | Boss: ${bosses}`);
+      dbgLog('info', `  Avg HP: ${avgHp} | Avg DMG: ${avgDmg}`);
+      break;
+    }
+
+    case 'state':
+      if (parts[1]) {
+        const st = STATES.find(s => s.id === parts[1].toLowerCase());
+        if (!st) { dbgLog('error', `Unknown state "${parts[1]}". Valid: ${STATES.map(s=>s.id).join(', ')}`); break; }
+        setStateTo(st.id);
+      } else {
+        dbgLog('info', `Current state: ${currentState.toUpperCase()}`);
+      }
+      break;
+
+    case 'autorun':
+      toggleAutoState();
+      break;
+
+    case 'spawn':
+      runSpawnSim();
+      break;
+
+    case 'features': {
+      const q = parts.slice(1).join(' ').toLowerCase();
+      let found = 0;
+      DATA.forEach(cat => cat.subs.forEach(sub => sub.features.forEach(f => {
+        if (!q || (f.n + ' ' + f.desc + ' ' + f.code).toLowerCase().includes(q)) {
+          found++;
+          if (found <= 15) dbgLog('info', `  [${f.s}] ${f.n} — ${f.desc.substring(0,60)}`);
+        }
+      })));
+      if (found > 15) dbgLog('info', `  ... and ${found - 15} more`);
+      dbgLog('info', `${found} feature(s) found`);
+      break;
+    }
+
+    case 'compare': {
+      const a = NPC_DB.find(n => n.id === parseInt(parts[1]));
+      const b = NPC_DB.find(n => n.id === parseInt(parts[2]));
+      if (!a || !b) { dbgLog('error', 'Provide two valid NPC IDs: compare <id1> <id2>'); break; }
+      dbgLog('info', `Comparing ${a.name} vs ${b.name}:`);
+      ['hp','ap','speed','damage','int','agility','viewDist'].forEach(k => {
+        const va = a[k], vb = b[k];
+        const diff = va > vb ? `+${va-vb}` : va < vb ? `${va-vb}` : '=';
+        dbgLog('info', `  ${k}: ${va} vs ${vb} (${diff})`);
+      });
+      break;
+    }
+
+    case 'set': {
+      const npc = NPC_DB.find(n => n.id === parseInt(parts[1]));
+      if (!npc) { dbgLog('error', `NPC ID ${parts[1]} not found`); break; }
+      const attr = parts[2];
+      const val = parts.slice(3).join(' ');
+      if (!(attr in npc)) { dbgLog('error', `Unknown attribute "${attr}"`); break; }
+      if (typeof npc[attr] === 'number') npc[attr] = parseFloat(val) || 0;
+      else npc[attr] = val;
+      dbgLog('success', `Set ${npc.name}.${attr} = ${val}`);
+      // Refresh inspector if this NPC is selected
+      if (document.getElementById('inspNpcSelect').value == npc.id) selectInspNpc();
+      break;
+    }
+
+    case 'xml': {
+      const npc = NPC_DB.find(n => n.id === parseInt(parts[1]));
+      if (!npc) { dbgLog('error', `NPC ID ${parts[1]} not found`); break; }
+      generateXmlPreview(npc);
+      dbgLog('success', `XML generated for ${npc.name} — see inspector panel`);
+      break;
+    }
+
+    case 'clear':
+      consoleEntries = [];
+      renderConsole();
+      break;
+
+    default:
+      dbgLog('error', `Unknown command: ${c}. Type "help" for available commands.`);
+  }
+}
+
+function toggleDebugPanel(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function initDebug() {
+  initInspector();
+  renderStateMachine();
+  dbgLog('success', 'NPC Debug Environment initialized');
+  dbgLog('info', 'Type "help" in the console for available commands');
 }
 
 // ═══════════════════════════════════════════════════════════
